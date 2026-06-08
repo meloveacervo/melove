@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>melove ★ acervo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+</head>
+<body class="bg-[#1a1a24] text-white font-sans p-6">
+    <header class="flex justify-between items-center py-8 max-w-5xl mx-auto">
+        <h1 class="text-4xl font-serif italic">melove</h1>
+        <div class="w-10 h-10 bg-gray-600 rounded-full"></div>
+    </header>
+
+    <main class="max-w-5xl mx-auto">
+        <input type="text" id="search" placeholder="★ buscar obras..." class="w-full p-4 rounded-xl bg-[#252535] mb-6">
+        <div id="filters" class="flex gap-2 mb-8 overflow-x-auto pb-2"></div>
+        <div id="catalog" class="grid grid-cols-2 md:grid-cols-4 gap-6"></div>
+    </main>
+
+    <script>
+        const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTwYXQyWEELW11TVRVQhPlrRVIyf76W8gzLc42aGH9lRHYIVgg9vS45XSkWC4NGCEcqr8KX32u3bzea/pub?gid=0&single=true&output=csv';
+
+        Papa.parse(csvUrl, { download: true, header: true, complete: (res) => {
+            const data = res.data;
+            const grid = document.getElementById('catalog');
+            const search = document.getElementById('search');
+
+            function render(filter = 'Tudo') {
+                grid.innerHTML = '';
+                data.filter(i => filter === 'Tudo' || i.Categorias.includes(filter)).forEach(i => {
+                    grid.innerHTML += `<div class="cursor-pointer"><img src="${i.CapaURL}" class="rounded-xl w-full aspect-[2/3] object-cover shadow-lg">
+                    <h2 class="mt-2 text-sm">${i.Titulo}</h2></div>`;
+                });
+            }
+
+            search.oninput = (e) => {
+                const val = e.target.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                grid.innerHTML = '';
+                data.filter(i => i.Titulo.toLowerCase().includes(val)).forEach(i => {
+                    grid.innerHTML += `<div class="cursor-pointer"><img src="${i.CapaURL}" class="rounded-xl w-full aspect-[2/3] object-cover">
+                    <h2 class="mt-2 text-sm">${i.Titulo}</h2></div>`;
+                });
+            };
+
+            render();
+        }});
+    </script>
+</body>
+</html>
